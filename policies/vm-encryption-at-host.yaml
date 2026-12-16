@@ -1,0 +1,13 @@
+metadata:
+  id: CKV2_CUSTOM_1
+  name: Require encryption at host on Azure Linux VMs
+  category: ENCRYPTION
+  severity: HIGH
+
+definition:
+  cond_type: attribute
+  resource_types:
+    - azurerm_linux_virtual_machine
+  attribute: encryption_at_host_enabled
+  operator: equals
+  value: true

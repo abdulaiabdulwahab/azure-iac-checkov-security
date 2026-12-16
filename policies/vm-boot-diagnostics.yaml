@@ -1,0 +1,12 @@
+metadata:
+  id: CKV2_CUSTOM_2
+  name: Require boot diagnostics on Azure Linux VMs
+  category: LOGGING
+  severity: HIGH
+
+definition:
+  cond_type: attribute
+  resource_types:
+    - azurerm_linux_virtual_machine
+  attribute: boot_diagnostics
+  operator: exists

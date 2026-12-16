@@ -1,0 +1,51 @@
+name: IaC security gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  iac-security:
+    name: terraform-checkov-gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.14.6
+
+      - name: Check Terraform formatting
+        run: terraform -chdir=infra fmt -check -recursive
+
+      - name: Initialize Terraform without Azure backend
+        run: terraform -chdir=infra init -backend=false -input=false -lockfile=readonly
+
+      - name: Validate Terraform configuration
+        run: terraform -chdir=infra validate -no-color
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install open-source Checkov
+        run: python -m pip install 'checkov>=3.2,<4'
+
+      - name: Full Terraform security report (informational)
+        run: checkov -d . --framework terraform --external-checks-dir policies --soft-fail --quiet
+
+      # Curated mandatory checks. No Prisma Cloud API key is required.
+      - name: Enforce mandatory security policies
+        run: >-
+          checkov -d . --framework terraform --external-checks-dir policies
+          --check CKV_AZURE_10,CKV_AZURE_34,CKV_AZURE_35,CKV_AZURE_44,CKV_AZURE_59,CKV_AZURE_92,CKV_AZURE_149,CKV2_CUSTOM_1,CKV2_CUSTOM_2
+          --quiet

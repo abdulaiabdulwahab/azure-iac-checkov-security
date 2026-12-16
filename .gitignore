@@ -1,0 +1,18 @@
+# Terraform local working files and state (never commit state files)
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+
+# Variable files may contain private deployment details
+*.tfvars
+*.tfvars.json
+
+# Local Python environment and scan output
+.venv/
+__pycache__/
+reports/
+
+# Do commit infra/.terraform.lock.hcl after terraform init.
