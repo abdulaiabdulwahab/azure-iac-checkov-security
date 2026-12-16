@@ -48,7 +48,7 @@ resource "azurerm_linux_virtual_machine" "vm" {
   }
 
   # Azure-managed boot diagnostics (no custom Storage account needed).
-
+  boot_diagnostics {}
 
   tags = {
     project = "project6-iac-security"
